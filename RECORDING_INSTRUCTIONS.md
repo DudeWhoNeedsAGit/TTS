@@ -29,6 +29,7 @@ Use a mix so the model learns your pronunciation, rhythm, and assistant-style de
 
 Use the provided prompt pack:
 - `data/prompts/voice_prompts_en.txt`
+  - Includes both English and a German section.
 
 ## 4) Online text sources (safe)
 
@@ -86,3 +87,14 @@ $env:KMP_DUPLICATE_LIB_OK='TRUE'; $env:HF_HUB_DISABLE_SYMLINKS_WARNING='1'; $env
 - Then run a real 4-epoch pass with same stable settings.
 - Compare against previous best model with same eval text.
 - Iterate by improving data quality before increasing epochs.
+
+## 10) Share as WhatsApp voice message (optional)
+
+If file attachments do not play correctly in WhatsApp, route generated audio through a virtual mic.
+
+1. Install VB-CABLE.
+2. Set player output device to `CABLE Input`.
+3. In WhatsApp mic settings, select `CABLE Output`.
+4. Start recording voice message in WhatsApp and play your generated WAV.
+
+This produced reliable playback in this project.

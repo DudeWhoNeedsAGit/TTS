@@ -145,6 +145,8 @@ TODO.txt
 data/*
 !data/prompts/
 !data/prompts/voice_prompts_en.txt
+data/prompts/*.wav
+data/prompts/gpt_prompt.txt
 notebooks/data/*
 TTS/tts/utils/monotonic_align/core.c
 .vscode-upload.json

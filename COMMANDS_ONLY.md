@@ -39,6 +39,12 @@ $env:KMP_DUPLICATE_LIB_OK='TRUE'; $env:HF_HUB_DISABLE_SYMLINKS_WARNING='1'; $env
 $env:KMP_DUPLICATE_LIB_OK='TRUE'; $env:HF_HUB_DISABLE_SYMLINKS_WARNING='1'; $env:PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True'; .\venv\Scripts\python.exe .\scripts\build_voice_dataset.py --audio ".\recordings" ".\ch1_original.mp3" --language en --speaker_name me --out_dir "output_timestamp" --min_sec 2.5 --max_sec 6.0 --min_rms_db -40 --max_silence_ratio 0.45 --silence_db -45 --dedupe_text --prune_unused_wavs
 ```
 
+## Build Curated Training Dataset (German example)
+
+```powershell
+$env:KMP_DUPLICATE_LIB_OK='TRUE'; $env:HF_HUB_DISABLE_SYMLINKS_WARNING='1'; $env:PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True'; .\venv\Scripts\python.exe .\scripts\build_voice_dataset.py --audio ".\data\prompts\de_prompts_additional.wav" --language de --speaker_name me_de --out_dir "output_timestamp" --min_sec 1.5 --max_sec 8.0 --min_rms_db -50 --max_silence_ratio 0.70 --silence_db -55 --min_text_chars 4
+```
+
 ## XTTS Fine-Tune (Real)
 
 ```powershell
