@@ -8,6 +8,15 @@
 - 📣 You can use [~1100 Fairseq models](https://github.com/facebookresearch/fairseq/tree/main/examples/mms) with 🐸TTS.
 - 📣 🐸TTS now supports 🐢Tortoise with faster inference. [Docs](https://tts.readthedocs.io/en/dev/models/tortoise.html)
 
+## Project Voice Docs
+- [Getting Started (custom voice)](GETTING_STARTED_VOICE.md)
+- [Commands Only](COMMANDS_ONLY.md)
+- [Recording Instructions](RECORDING_INSTRUCTIONS.md)
+- [Recording Prompt Pack](data/prompts/voice_prompts_en.txt)
+- [Diagram: Session Process Flow](docs/diagrams/tts-session-process-flow.html)
+- [Diagram: README XTTS Approach Audit](docs/diagrams/readme-xtts-approach-audit.html)
+- [Diagram: XTTS Finetune Approach Review](docs/diagrams/xtts-finetune-approach-review.html)
+
 <div align="center">
 <img src="https://static.scarf.sh/a.png?x-pxid=cf317fe7-2188-4721-bc01-124bb5d5dbb2" />
 

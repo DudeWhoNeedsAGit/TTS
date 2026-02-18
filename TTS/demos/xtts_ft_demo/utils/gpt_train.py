@@ -1,5 +1,6 @@
 import os
 import gc
+from pathlib import Path
 
 from trainer import Trainer, TrainerArgs
 
@@ -9,7 +10,22 @@ from TTS.tts.layers.xtts.trainer.gpt_trainer import GPTArgs, GPTTrainer, GPTTrai
 from TTS.utils.manage import ModelManager
 
 
-def train_gpt(language, num_epochs, batch_size, grad_acumm, train_csv, eval_csv, output_path, max_audio_length=255995):
+def train_gpt(
+    language,
+    num_epochs,
+    batch_size,
+    grad_acumm,
+    train_csv,
+    eval_csv,
+    output_path,
+    max_audio_length=255995,
+    dry_run=False,
+    precision_mode="bf16",
+    lr=5e-06,
+    lr_end=5e-06,
+    num_loader_workers=None,
+    num_eval_loader_workers=None,
+):
     #  Logging parameters
     RUN_NAME = "GPT_XTTS_FT"
     PROJECT_NAME = "XTTS_trainer"
@@ -39,8 +55,12 @@ def train_gpt(language, num_epochs, batch_size, grad_acumm, train_csv, eval_csv,
     # Add here the configs of the datasets
     DATASETS_CONFIG_LIST = [config_dataset]
 
-    # Define the path where XTTS v2.0.1 files will be downloaded
-    CHECKPOINTS_OUT_PATH = os.path.join(OUT_PATH, "XTTS_v2.0_original_model_files/")
+    # Define the path where XTTS base files are stored.
+    # Use a shared cache by default so repeated runs do not redownload 2GB+ assets.
+    CHECKPOINTS_OUT_PATH = os.environ.get(
+        "XTTS_BASE_CACHE_DIR",
+        os.path.join(os.path.expanduser("~"), ".cache", "coqui", "xtts_v2_base"),
+    )
     os.makedirs(CHECKPOINTS_OUT_PATH, exist_ok=True)
 
 
@@ -95,6 +115,25 @@ def train_gpt(language, num_epochs, batch_size, grad_acumm, train_csv, eval_csv,
     # define audio config
     audio_config = XttsAudioConfig(sample_rate=22050, dvae_sample_rate=22050, output_sample_rate=24000)
     # training parameters config
+    mixed_precision = precision_mode in ["fp16", "bf16"]
+    if precision_mode == "fp16":
+        trainer_precision = "fp16"
+    elif precision_mode == "bf16":
+        trainer_precision = "bf16"
+    else:
+        trainer_precision = "fp16"  # ignored when mixed_precision=False
+
+    # If lr_end is lower than lr, use cosine decay over epochs.
+    use_lr_decay = lr_end is not None and lr_end < lr
+    lr_scheduler_name = "CosineAnnealingLR" if use_lr_decay else None
+    lr_scheduler_params = {"T_max": max(1, num_epochs), "eta_min": lr_end} if use_lr_decay else {}
+
+    if num_loader_workers is None:
+        # Windows + large tensors can hit shared file mapping limits (WinError 1455).
+        num_loader_workers = 0 if os.name == "nt" else 4
+    if num_eval_loader_workers is None:
+        num_eval_loader_workers = num_loader_workers
+
     config = GPTTrainerConfig(
         epochs=num_epochs,
         output_path=OUT_PATH,
@@ -110,24 +149,31 @@ def train_gpt(language, num_epochs, batch_size, grad_acumm, train_csv, eval_csv,
         batch_size=BATCH_SIZE,
         batch_group_size=48,
         eval_batch_size=BATCH_SIZE,
-        num_loader_workers=8,
+        num_loader_workers=num_loader_workers,
+        num_eval_loader_workers=num_eval_loader_workers,
         eval_split_max_size=256,
         print_step=50,
         plot_step=100,
-        log_model_step=100,
+        log_model_step=100 if not dry_run else 0,
         save_step=1000,
         save_n_checkpoints=1,
-        save_checkpoints=True,
+        save_checkpoints=not dry_run,
         # target_loss="loss",
-        print_eval=False,
+        print_eval=not dry_run,
+        run_eval=not dry_run,
         # Optimizer values like tortoise, pytorch implementation with modifications to not apply WD to non-weight parameters.
         optimizer="AdamW",
         optimizer_wd_only_on_weights=OPTIMIZER_WD_ONLY_ON_WEIGHTS,
         optimizer_params={"betas": [0.9, 0.96], "eps": 1e-8, "weight_decay": 1e-2},
-        lr=5e-06,  # learning rate
-        lr_scheduler="MultiStepLR",
-        # it was adjusted accordly for the new step scheme
-        lr_scheduler_params={"milestones": [50000 * 18, 150000 * 18, 300000 * 18], "gamma": 0.5, "last_epoch": -1},
+        lr=lr,  # learning rate
+        # Memory/stability settings for consumer GPUs (e.g. RTX 40xx 16GB):
+        # bf16 is typically more stable than fp16 for XTTS GPT fine-tuning.
+        mixed_precision=mixed_precision,
+        precision=trainer_precision,
+        use_grad_scaler=(precision_mode == "fp16"),
+        allow_tf32=True,
+        lr_scheduler=lr_scheduler_name,
+        lr_scheduler_params=lr_scheduler_params,
         test_sentences=[],
     )
 
@@ -156,14 +202,48 @@ def train_gpt(language, num_epochs, batch_size, grad_acumm, train_csv, eval_csv,
         train_samples=train_samples,
         eval_samples=eval_samples,
     )
-    trainer.fit()
+    fit_error = None
+    try:
+        trainer.fit()
+    except Exception as e:
+        # On Windows, cleanup after an OOM can fail due to file locks and mask the real root-cause.
+        fit_error = e
+        print(f" > Trainer exited with error: {e}")
+        print(" > Checking whether a usable checkpoint already exists...")
+
+    trainer_out_path = trainer.output_path
 
     # get the longest text audio file to use as speaker reference
     samples_len = [len(item["text"].split(" ")) for item in train_samples]
-    longest_text_idx =  samples_len.index(max(samples_len))
+    longest_text_idx = samples_len.index(max(samples_len))
     speaker_ref = train_samples[longest_text_idx]["audio_file"]
 
-    trainer_out_path = trainer.output_path
+    if dry_run:
+        if fit_error is not None:
+            raise fit_error
+        # Dry-run explicitly avoids saving model checkpoints.
+        del model, trainer, train_samples, eval_samples
+        gc.collect()
+        return XTTS_CONFIG_FILE, None, TOKENIZER_FILE, trainer_out_path, speaker_ref
+
+    # If training crashed but produced a checkpoint, keep going so caller can still use it.
+    run_path = Path(trainer_out_path)
+    best_candidates = sorted(run_path.glob("best_model*.pth"), key=lambda p: p.stat().st_mtime, reverse=True)
+    if fit_error is not None:
+        if best_candidates:
+            print(f" > Recovered checkpoint after error: {best_candidates[0]}")
+        else:
+            raise fit_error
+
+    # Keep only the most recent best checkpoint to save disk space.
+    if len(best_candidates) > 1:
+        keep = best_candidates[0]
+        for stale in best_candidates[1:]:
+            try:
+                stale.unlink()
+            except OSError:
+                pass
+        print(f" > Keeping latest best checkpoint only: {keep}")
 
     # deallocate VRAM and RAM
     del model, trainer, train_samples, eval_samples

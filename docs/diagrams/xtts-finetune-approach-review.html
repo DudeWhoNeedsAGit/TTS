@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XTTS Fine-Tuning Approach Review</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg2: #111a2b;
+      --surface: #141f34;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #e5ecf6;
+      --dim: #98a7bf;
+      --ok: #2fd18a;
+      --warn: #f6c244;
+      --info: #54b5ff;
+      --bad: #ff6b6b;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f8ff;
+        --bg2: #eaf1ff;
+        --surface: #ffffff;
+        --border: rgba(30, 41, 59, 0.18);
+        --text: #122136;
+        --dim: #4f5f78;
+        --ok: #127a52;
+        --warn: #a66f00;
+        --info: #125fa6;
+        --bad: #b02a2a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "Space Grotesk", sans-serif;
+      background: radial-gradient(1200px 700px at 10% -10%, #22406b55, transparent), linear-gradient(140deg, var(--bg), var(--bg2));
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 28px auto; padding: 0 16px; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .sub { margin: 0; color: var(--dim); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 14px; }
+    .kpi { background: #00000012; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .kpi b { font-size: 1.1rem; }
+    .kpi small { display:block; color: var(--dim); }
+    .table-wrap {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    thead th {
+      position: sticky; top: 0;
+      background: color-mix(in srgb, var(--surface) 90%, #000 10%);
+      text-align: left; padding: 12px; border-bottom: 1px solid var(--border);
+      font-size: .92rem;
+    }
+    tbody td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tbody tr:nth-child(even) { background: #ffffff08; }
+    code { font-family: "JetBrains Mono", monospace; background: #00000022; padding: 1px 5px; border-radius: 6px; }
+    .s { display:inline-block; border-radius: 999px; padding: 3px 9px; font-size: .78rem; font-weight: 700; }
+    .ok { color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent); }
+    .warn { color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+    .info { color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 40%, transparent); }
+    .bad { color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent); }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>XTTS Fine-Tuning Approach Review</h1>
+      <p class="sub">Scope: <code>README.md</code> guidance vs your implemented pipeline (<code>scripts/xtts_finetune.py</code> + <code>TTS/demos/xtts_ft_demo/utils/gpt_train.py</code>).</p>
+      <div class="grid">
+        <div class="kpi"><b>Approach Fit: Correct</b><small>You are using XTTS GPT fine-tuning path.</small></div>
+        <div class="kpi"><b>Main Gap: Docs</b><small>Root README points to generic recipe context.</small></div>
+        <div class="kpi"><b>Top Risk: Data Quality</b><small>Auto-transcribed text may cap final similarity.</small></div>
+      </div>
+    </section>
+
+    <section class="table-wrap" aria-label="Review matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>What README Suggests</th>
+            <th>What Your Pipeline Does</th>
+            <th>Assessment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Fine-tuning entry point</b></td>
+            <td><code>README.md</code> links to <code>recipes/ljspeech</code>.</td>
+            <td>Uses <code>train_gpt(...)</code> from XTTS fine-tune demo utilities.</td>
+            <td><span class="s warn">Generic in README</span></td>
+          </tr>
+          <tr>
+            <td><b>Model path</b></td>
+            <td>No exact local command path for your custom voice workflow.</td>
+            <td>Loads XTTS-v2 base + GPT fine-tuning config in <code>gpt_train.py</code>.</td>
+            <td><span class="s ok">Technically right</span></td>
+          </tr>
+          <tr>
+            <td><b>Dataset creation</b></td>
+            <td>Not specific to your single-file voice adaptation workflow.</td>
+            <td>Whisper-based chunking/transcription via <code>format_audio_list</code>.</td>
+            <td><span class="s info">Practical default</span></td>
+          </tr>
+          <tr>
+            <td><b>Stability settings</b></td>
+            <td>No 4060-specific guardrails in root README.</td>
+            <td><code>bf16</code>, chunk-length capping, worker tuning, LR flags.</td>
+            <td><span class="s ok">Well adapted</span></td>
+          </tr>
+          <tr>
+            <td><b>Quality ceiling</b></td>
+            <td>Not emphasized in README.</td>
+            <td>Auto transcript quality can bottleneck dialect/rasp fidelity.</td>
+            <td><span class="s warn">Needs curated text for best result</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

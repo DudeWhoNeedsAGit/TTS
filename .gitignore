@@ -143,6 +143,8 @@ tests/train_outputs/*
 TODO.txt
 .vscode/*
 data/*
+!data/prompts/
+!data/prompts/voice_prompts_en.txt
 notebooks/data/*
 TTS/tts/utils/monotonic_align/core.c
 .vscode-upload.json
@@ -170,3 +172,9 @@ depot/*
 coqui_recipes/*
 local_scripts/*
 coqui_demos/*
+
+# local voice data (privacy)
+*.mp3
+recordings/
+gpu_validation*.wav
+outputs/

@@ -1,0 +1,132 @@
+﻿Good morning. I am ready to help with your schedule.
+Set a reminder for seven thirty in the evening.
+Turn on the kitchen lights and lower the bedroom lights.
+What is the weather forecast for tomorrow morning?
+Please play soft instrumental music in the living room.
+Create a shopping list with milk, bread, and eggs.
+Start a twenty minute timer for the oven.
+Open the calendar and read my first event today.
+Send a quick message that I will be five minutes late.
+Lock the front door and arm the security system.
+
+The meeting starts at nine fifteen on Monday.
+My train leaves at six forty five in the morning.
+The package costs forty two dollars and ninety cents.
+Set the temperature to twenty one degrees Celsius.
+The distance is three point two miles from here.
+The order number is nine seven four three one.
+Please call me again in exactly ten minutes.
+I need a wake up alarm for six o five.
+The battery level is at seventeen percent.
+Book a table for four people at seven o clock.
+
+Where did I save the last project report?
+Can you summarize my unread messages?
+Which devices are currently connected to Wi Fi?
+How much storage space is still available?
+Do I have any meetings after lunch?
+Would you repeat the last instruction slowly?
+Can you check if the garage door is closed?
+Which room has the highest temperature right now?
+Did I leave any lights on upstairs?
+Can you list all reminders for this week?
+
+I prefer a calm speaking style in the evening.
+Use a concise reply when I ask quick questions.
+If I sound rushed, give me the shortest answer.
+If I ask for details, provide a step by step response.
+Keep the same accent and tone in each sentence.
+Speak clearly and keep a steady pace.
+Use a natural pause before important information.
+Do not change your pronunciation of names.
+Confirm actions before making critical changes.
+Ask a follow up question when context is missing.
+
+Today I need to prepare breakfast before eight.
+After lunch I will review the product roadmap.
+In the evening I want to read for thirty minutes.
+Please remind me to drink water every two hours.
+Set a recurring task for weekly grocery planning.
+Move my workout to tomorrow at six in the morning.
+Mark the dentist appointment as high priority.
+Archive completed tasks from last week.
+Create a note titled ideas for home office.
+Pin the note so it stays at the top.
+
+Assistant, turn off the hallway light.
+Assistant, increase volume to thirty percent.
+Assistant, skip this song and play the next one.
+Assistant, what is on my calendar this afternoon?
+Assistant, cancel the timer in the kitchen.
+Assistant, start a ten minute focus session.
+Assistant, dim the office lights to forty percent.
+Assistant, set bedroom lights to warm white.
+Assistant, read my latest email from the team.
+Assistant, create a reminder to call my sister.
+
+I can help you organize your daily routine.
+I can guide you through each setup step.
+I can monitor status and report changes.
+I can keep notes and retrieve them quickly.
+I can suggest the fastest route to your destination.
+I can adjust settings based on your preference.
+I can repeat details if anything is unclear.
+I can keep responses brief and practical.
+I can speak with a steady and confident tone.
+I can switch to a friendlier tone when requested.
+
+The quick brown fox jumps over the lazy dog.
+Pack my box with five dozen liquor jugs.
+Sphinx of black quartz, judge my vow.
+How razorback jumping frogs can level six piqued gymnasts.
+We promptly judged antique ivory buckles for the next prize.
+Crazy Frederick bought many very exquisite opal jewels.
+A wizard's job is to vex chumps quickly in fog.
+Sixty zippers were quickly picked from the woven jute bag.
+Grumpy wizards make toxic brew for the evil queen and jack.
+The five boxing wizards jump quickly.
+
+Please pronounce these names clearly: Maria, Javier, Aisha, and Lukas.
+Please pronounce these cities clearly: Berlin, Toronto, Mumbai, and Seattle.
+Please read this code exactly: alpha dash two one bravo.
+Please read this device ID: sensor underscore kitchen underscore zero three.
+Please say this date format: zero two slash one eight slash twenty twenty six.
+Please read this password hint: first pet and birth city.
+Please read this Wi Fi name: Home Network Five.
+Please read this support ticket ID: TTS nine one seven four.
+Please read this tracking code: Z X five one K L eight.
+Please read this room list: office, studio, hallway, garage.
+
+German section:
+Guten Morgen. Ich bin bereit, dir heute zu helfen.
+Stelle bitte einen Wecker auf sechs Uhr dreißig.
+Schalte das Licht in der Küche ein und dimme das Wohnzimmer.
+Wie ist die Wettervorhersage für morgen früh?
+Erinnere mich bitte um neunzehn Uhr an den Anruf.
+Starte einen Timer für zwanzig Minuten.
+Lies mir den ersten Termin im Kalender vor.
+Sende eine kurze Nachricht, dass ich fünf Minuten später komme.
+Verriegele die Haustür und aktiviere das Sicherheitssystem.
+Spiele bitte leise Hintergrundmusik im Arbeitszimmer.
+
+Das Meeting beginnt am Montag um neun Uhr fünfzehn.
+Mein Zug fährt morgen um sechs Uhr fünfundvierzig.
+Die Bestellung kostet zweiundvierzig Euro und neunzig Cent.
+Stelle die Temperatur auf einundzwanzig Grad Celsius.
+Die Entfernung beträgt drei Komma zwei Kilometer.
+Die Bestellnummer lautet neun sieben vier drei eins.
+Ruf mich in genau zehn Minuten noch einmal an.
+Ich brauche morgen einen Wecker um sechs Uhr fünf.
+Der Akkustand liegt bei siebzehn Prozent.
+Reserviere einen Tisch für vier Personen um neunzehn Uhr.
+
+Wo habe ich den letzten Projektbericht gespeichert?
+Kannst du meine ungelesenen Nachrichten zusammenfassen?
+Welche Geräte sind aktuell mit dem WLAN verbunden?
+Wie viel Speicherplatz ist noch frei?
+Habe ich nach dem Mittagessen noch Termine?
+Kannst du die letzte Anweisung langsamer wiederholen?
+Bitte prüfe, ob das Garagentor geschlossen ist.
+In welchem Raum ist es gerade am wärmsten?
+Habe ich oben noch Licht angelassen?
+Zeig mir bitte alle Erinnerungen für diese Woche.

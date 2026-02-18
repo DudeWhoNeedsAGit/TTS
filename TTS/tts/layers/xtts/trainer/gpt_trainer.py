@@ -73,6 +73,7 @@ class GPTTrainer(BaseTTS):
         """
         super().__init__(config, ap=None, tokenizer=None)
         self.config = config
+        self._non_finite_batch_count = 0
         # init XTTS model
         self.xtts = Xtts(self.config)
         # create the tokenizer with the target vocabulary
@@ -308,6 +309,23 @@ class GPTTrainer(BaseTTS):
         loss_text, loss_mel, _ = self.forward(
             text_inputs, text_lengths, audio_codes, wav_lengths, cond_mels, cond_idxs, cond_lens
         )
+
+        # Guard against rare bad batches producing NaN/Inf losses.
+        # Returning a zero grad-enabled loss keeps the training loop alive
+        # and prevents one faulty batch from poisoning running metrics.
+        if (not torch.isfinite(loss_text)) or (not torch.isfinite(loss_mel)):
+            self._non_finite_batch_count += 1
+            if self._non_finite_batch_count <= 5 or self._non_finite_batch_count % 10 == 0:
+                print(
+                    f" [!] Non-finite loss batch skipped. "
+                    f"count={self._non_finite_batch_count} loss_text={loss_text} loss_mel={loss_mel}"
+                )
+            zero = torch.zeros((), device=text_inputs.device, requires_grad=True)
+            loss_dict["loss_text_ce"] = zero
+            loss_dict["loss_mel_ce"] = zero
+            loss_dict["loss"] = zero
+            return {"model_outputs": None}, loss_dict
+
         loss_dict["loss_text_ce"] = loss_text * self.args.gpt_loss_text_ce_weight
         loss_dict["loss_mel_ce"] = loss_mel * self.args.gpt_loss_mel_ce_weight
         loss_dict["loss"] = loss_dict["loss_text_ce"] + loss_dict["loss_mel_ce"]
